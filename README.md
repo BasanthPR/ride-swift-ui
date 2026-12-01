@@ -1,73 +1,57 @@
-# Welcome to your Lovable project
+# RideSwift UI | Ride Booking and Driver Dispatch Simulator
 
-## Project info
+RideSwift is a San José State University course project that connects two workflows in one React app. A rider enters a trip, chooses a ride, and confirms a simulated payment. A driver can pick up that same booking in the browser, accept or reject it, and run it through a simulated completion.
 
-**URL**: https://lovable.dev/projects/603a6bc1-d5f4-43dc-a500-312d3c73e42c
+## How a ride moves through the app
 
-## How can I edit this code?
+| Step | What happens |
+| --- | --- |
+| Rider onboarding | Demo email sign-in and sign-up create a customer profile. The Google and Apple buttons also create demo profiles locally. Riders can view or edit profile details and see sample activity and billing screens. |
+| Trip request | The form checks for pickup and drop-off text and offers pickup-time and rider selection controls. The map uses fixed Palo Alto and Mountain View coordinates. Entered addresses are carried through the booking UI. |
+| Ride selection and payment | The app shows a sample UberX option with a fare and arrival estimate. It carries the route text and price to checkout in `sessionStorage`. Checkout uses a saved demo payment method and writes the active ride to the same browser tab. |
+| Driver dispatch | A separate demo driver profile opens the dashboard. The dashboard checks for a new ride on entry and polls every five seconds while online. Accepting updates the session record, rejecting clears it, and starting the ride schedules its completion. |
+| Activity and billing | Activity and billing use separate sample data. Billing supports filtering and displays distance, duration, and quoted and actual prices from fixtures. |
 
-There are several ways of editing your application.
+## Design and stack
 
-**Use Lovable**
+- **Application** uses React 18, TypeScript, React Router 6, React Context and Vite 5 with SWC. [App routes](src/App.tsx) · [User context](src/contexts/UserContext.tsx) · [Build configuration](vite.config.ts)
+- **Interface** uses Tailwind CSS, shadcn/ui and Radix UI primitives, Lucide icons, and toast feedback. Driver forms use React Hook Form and Zod. Mapbox GL JS renders the map and the pickup, drop-off, and driver markers. [Driver sign-in](src/pages/DriverLoginPage.tsx) · [Map component](src/components/Map.tsx)
+- **State** uses `localStorage` for demo profiles and sign-in flags, and `sessionStorage` for the ride handoff. The handoff requires the same tab. React component state handles the dashboard's current ride list and notifications. [Ride request](src/pages/RidePage.tsx) · [Payment](src/pages/PaymentPage.tsx) · [Driver dashboard](src/pages/DriverDashboardPage.tsx)
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/603a6bc1-d5f4-43dc-a500-312d3c73e42c) and start prompting.
+The browser prototype covers the interaction from booking through driver completion. Authentication, dispatch and payment are simulated. Map tiles come from Mapbox, while trip coordinates and driver position are fixtures. The app has no pricing model, geocoding, shared backend, or payment gateway.
 
-Changes made via Lovable will be committed automatically to this repo.
+## Local verification and demo values
 
-**Use your preferred IDE**
+| Check | Result |
+| --- | --- |
+| Production build | Vite 5.4.10 processed 1,748 modules. Main JS was 2,120.66 kB minified and 593.76 kB gzipped. Main CSS was 100.29 kB minified and 15.60 kB gzipped. The build flagged the JS chunk for exceeding 500 kB. |
+| TypeScript | `tsc --noEmit -p tsconfig.app.json` passed. |
+| Browser smoke test | Headless Chrome completed customer sign-in, trip search and selection, simulated checkout, and driver acceptance, start and completion, all in the same tab. |
+| ESLint | 3 errors and 8 warnings in the existing source. |
+| Rider demo | One UberX option shows up to 4 passengers, a 4-minute estimate and a $24.99 fare. Checkout allocates 80% to the base fare and 20% to the service fee, displayed as $19.99 and $5.00. The payment confirmation uses a 2-second delay. |
+| Ride and driver fixtures | Selection writes a 5.2-mile, 30-minute placeholder. Payment replaces it with a simulated distance from 2 to under 7 miles. Driver polling runs every 5 seconds while online, and completion clears the ride after 10 seconds. |
+| Activity and billing fixtures | Activity shows 2 sample rides ($45.00 and $22.50). Billing ships 4 sample trips spanning 5.8 to 15.2 miles, with actual fares from $14.25 to $32.60. |
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+The fare, ETA, distance and timers are inputs to the demo. Build sizes describe generated files from one local build.
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+## Run it locally
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+npm ci
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Vite serves the app on port 8080 by default. Open the address printed in the terminal.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+1. Sign in with a demo email and password. Use fictional details.
+2. Open `/ride`, enter a pickup and drop-off, then search and choose UberX. Complete the simulated checkout with the default sample card.
+3. In the same tab, go to `/driver/login` and sign in with a second demo email and a non-empty demo password. Accept the request on the dashboard and select **Start Ride**. The active ride clears when the completion timer ends.
 
-**Use GitHub Codespaces**
+```sh
+npm run build
+npm run preview
+npx tsc --noEmit -p tsconfig.app.json
+npm run lint
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/603a6bc1-d5f4-43dc-a500-312d3c73e42c) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+For a static deployment, serve the Vite output in `dist/` and route direct requests such as `/ride` and `/driver/dashboard` to `index.html`. Map tiles require a network connection and a valid Mapbox public token.
